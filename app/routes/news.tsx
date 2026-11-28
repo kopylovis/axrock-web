@@ -3,7 +3,6 @@ import type { Route } from "./+types/news";
 import { AnimatedSection } from "~/components/common/AnimatedSection";
 import { Pagination } from "~/components/common/Pagination";
 import { EmptyState, ErrorState } from "~/components/common/States";
-import { PageSkeleton } from "~/components/common/PageSkeleton";
 import { NewsCard } from "~/components/news/NewsCard";
 import { fetchNews, fetchNewsCategories } from "~/api/public-api";
 import { breadcrumbs, buildMeta, jsonLd, ogImageFrom } from "~/lib/seo";
@@ -35,9 +34,7 @@ export async function clientLoader({ request }: Route.ClientLoaderArgs) {
   return load(request);
 }
 
-export function HydrateFallback() {
-  return <PageSkeleton />;
-}
+clientLoader.hydrate = true as const;
 
 export function meta({ location, matches }: Route.MetaArgs) {
   const lang = langFromPath(location.pathname);
