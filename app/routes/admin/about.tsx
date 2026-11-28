@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Route } from "./+types/about";
-import { getSettings, updateSettings } from "~/api/admin-api";
+import { useSaveSettings } from "~/hooks/useSaveSettings";
+import { getSettings } from "~/api/admin-api";
 import type { SiteSettingsDto } from "~/api/dto";
 import { GlassPanel } from "~/components/common/GlassPanel";
 import { PageSkeleton } from "~/components/common/PageSkeleton";
@@ -35,6 +36,7 @@ export default function AdminAbout({ loaderData }: Route.ComponentProps) {
  * логотипа и SEO неудобно — состав редактируется рядом, в «Участниках».
  */
 function AboutForm({ initial }: { initial: SiteSettingsDto }) {
+  const saveSettings = useSaveSettings(initial);
   const [shortBiography, setShortBiography] = useState(initial.shortBiography ?? "");
   const [fullBiography, setFullBiography] = useState<RichTextDoc | null>(initial.fullBiography);
   const [shortBiographyEn, setShortBiographyEn] = useState(initial.shortBiographyEn ?? "");
@@ -51,10 +53,7 @@ function AboutForm({ initial }: { initial: SiteSettingsDto }) {
     setSaved(false);
 
     try {
-      // Сохраняем запись целиком: у настроек один эндпоинт, и частичная
-      // отправка обнулила бы всё, чего нет в этой форме.
-      await updateSettings({
-        ...initial,
+      await saveSettings({
         shortBiography: shortBiography.trim() || null,
         fullBiography,
         shortBiographyEn: shortBiographyEn.trim() || null,

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Route } from "./+types/contacts";
-import { getSettings, updateSettings } from "~/api/admin-api";
+import { useSaveSettings } from "~/hooks/useSaveSettings";
+import { getSettings } from "~/api/admin-api";
 import type { SiteSettingsDto } from "~/api/dto";
 import { GlassPanel } from "~/components/common/GlassPanel";
 import { PageSkeleton } from "~/components/common/PageSkeleton";
@@ -33,6 +34,7 @@ export default function AdminContacts({ loaderData }: Route.ComponentProps) {
  * SEO, поэтому и раздел отдельный: искать почту среди картинок неудобно.
  */
 function ContactsForm({ initial }: { initial: SiteSettingsDto }) {
+  const saveSettings = useSaveSettings(initial);
   const [form, setForm] = useState({
     managerName: initial.managerName ?? "",
     managerNameEn: initial.managerNameEn ?? "",
@@ -57,10 +59,7 @@ function ContactsForm({ initial }: { initial: SiteSettingsDto }) {
     setSaved(false);
 
     try {
-      // Сохраняем запись целиком: у настроек один эндпоинт, и частичная
-      // отправка обнулила бы всё, чего нет в этой форме.
-      await updateSettings({
-        ...initial,
+      await saveSettings({
         managerName: form.managerName.trim() || null,
         managerNameEn: form.managerNameEn.trim() || null,
         managerTelegram: form.managerTelegram.trim() || null,

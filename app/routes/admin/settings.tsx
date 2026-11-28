@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Route } from "./+types/settings";
-import { getSettings, updateSettings } from "~/api/admin-api";
+import { useSaveSettings } from "~/hooks/useSaveSettings";
+import { getSettings } from "~/api/admin-api";
 import type { SiteSettingsDto } from "~/api/dto";
 import { PageSkeleton } from "~/components/common/PageSkeleton";
 import { ErrorState } from "~/components/common/States";
@@ -28,16 +29,13 @@ export default function AdminSettings({ loaderData }: Route.ComponentProps) {
 }
 
 function SettingsForm({ initial }: { initial: SiteSettingsDto }) {
+  const saveSettings = useSaveSettings(initial);
   const [form, setForm] = useState({
     siteName: initial.siteName,
     bandName: initial.bandName,
     siteNameEn: initial.siteNameEn ?? "",
     bandNameEn: initial.bandNameEn ?? "",
     heroTitle: initial.heroTitle,
-    contactEmail: initial.contactEmail ?? "",
-    contactPhone: initial.contactPhone ?? "",
-    bookingEmail: initial.bookingEmail ?? "",
-    pressEmail: initial.pressEmail ?? "",
     defaultSeoTitle: initial.defaultSeoTitle ?? "",
     defaultSeoDescription: initial.defaultSeoDescription ?? "",
     heroTitleEn: initial.heroTitleEn ?? "",
@@ -61,22 +59,14 @@ function SettingsForm({ initial }: { initial: SiteSettingsDto }) {
     setSaved(false);
 
     try {
-      // Биографию правят в «О группе» — переносим её значение как есть,
-      // иначе сохранение общих настроек стёрло бы текст страницы.
-      await updateSettings({
-        ...initial,
+      await saveSettings({
         siteName: form.siteName.trim(),
         bandName: form.bandName.trim(),
         siteNameEn: form.siteNameEn.trim() || null,
         bandNameEn: form.bandNameEn.trim() || null,
         heroTitle: form.heroTitle.trim(),
-        heroSubtitle: "",
         heroImage,
         logo,
-        contactEmail: form.contactEmail.trim() || null,
-        contactPhone: form.contactPhone.trim() || null,
-        bookingEmail: form.bookingEmail.trim() || null,
-        pressEmail: form.pressEmail.trim() || null,
         defaultSeoTitle: form.defaultSeoTitle.trim() || null,
         defaultSeoDescription: form.defaultSeoDescription.trim() || null,
         heroTitleEn: form.heroTitleEn.trim() || null,
