@@ -560,10 +560,10 @@ export async function getSettings(): Promise<SiteSettingsDto> {
 }
 
 export async function updateSettings(
-  input: SiteSettingsDto,
+  input: Partial<SiteSettingsDto>,
 ): Promise<SiteSettingsDto> {
   return apiFetch<SiteSettingsDto>(`${PREFIX}/settings`, {
-    method: "PUT",
+    method: "PATCH",
     body: input,
     auth: true,
   });
