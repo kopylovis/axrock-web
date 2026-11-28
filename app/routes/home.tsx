@@ -25,7 +25,10 @@ async function load(request: Request) {
   const [concerts, news, releases] = await Promise.all([
     fetchUpcomingConcerts(5, lang).catch(() => []),
     fetchNews({ page: 1, pageSize: 3 }, lang).catch(() => null),
-    fetchReleases(lang).catch(() => []),
+    fetchReleases(lang).catch((error) => {
+      if (import.meta.env.SSR) throw error;
+      return [];
+    }),
   ]);
 
   return {

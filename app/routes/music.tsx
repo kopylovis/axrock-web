@@ -22,7 +22,8 @@ async function load(request: Request) {
       fetchMusicSections().catch(() => []),
     ]);
     return { releases, sections, failed: false as const };
-  } catch {
+  } catch (error) {
+    if (import.meta.env.SSR) throw error;
     return { releases: [], sections: [], failed: true as const };
   }
 }

@@ -21,21 +21,17 @@ const API_BASE_URL = process.env.VITE_API_BASE_URL ?? "https://api.monoroh.com/a
  * релизы: пустой раздел не нужен ни посетителю, ни поисковику.
  */
 async function collectMusicCategoryPaths(): Promise<string[]> {
-  try {
-    const response = await fetch(`${API_BASE_URL}/public/releases`, {
-      signal: AbortSignal.timeout(20_000),
-    });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const response = await fetch(`${API_BASE_URL}/public/releases`, {
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (!response.ok) throw new Error(`GET /public/releases returned HTTP ${response.status}`);
 
-    const releases = (await response.json()) as Array<{ type: string }>;
-    const types = new Set(releases.map((release) => release.type));
+  const releases = (await response.json()) as Array<{ type: string }>;
+  const types = new Set(releases.map((release) => release.type));
 
-    return RELEASE_CATEGORIES.filter((category) => types.has(category.type)).map(
-      (category) => `/music/${category.slug}`,
-    );
-  } catch {
-    return [];
-  }
+  return RELEASE_CATEGORIES.filter((category) => types.has(category.type)).map(
+    (category) => `/music/${category.slug}`,
+  );
 }
 
 /**

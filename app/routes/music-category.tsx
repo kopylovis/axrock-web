@@ -33,7 +33,8 @@ async function load(slug: string, request: Request) {
   try {
     const releases = await fetchReleases(lang);
     return { category, releases: releases.filter((release) => release.type === category.type) };
-  } catch {
+  } catch (error) {
+    if (import.meta.env.SSR) throw error;
     return { category, releases: [] };
   }
 }
